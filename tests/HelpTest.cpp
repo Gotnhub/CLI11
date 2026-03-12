@@ -437,6 +437,46 @@ TEST_CASE("THelp: EnvName", "[help]") {
     std::string help = app.help();
 
     CHECK_THAT(help, Contains("SOME_ENV"));
+    CHECK_THAT(help, Contains("[env:"));
+    CHECK_THAT(help, Contains("[env: SOME_ENV]"));
+}
+
+TEST_CASE("THelp: EnvNameWithDefault", "[help]") {
+    CLI::App app{"My prog"};
+    std::string input{"default_value"};
+    app.add_option("--something", input, "option description")->envname("APP_SOMETHING")->capture_default_str();
+
+    std::string help = app.help();
+
+    CHECK_THAT(help, Contains("[env: APP_SOMETHING]"));
+    CHECK_THAT(help, Contains("[default_value]"));
+    CHECK_THAT(help, Contains("option description"));
+}
+
+TEST_CASE("THelp: NoEnvName", "[help]") {
+    CLI::App app{"My prog"};
+    std::string input;
+    app.add_option("--something", input, "option without env");
+
+    std::string help = app.help();
+
+    CHECK_THAT(help, Contains("--something"));
+    CHECK_THAT(help, !Contains("[env:"));
+}
+
+TEST_CASE("THelp: MultipleEnvNames", "[help]") {
+    CLI::App app{"My prog"};
+    int port{8080};
+    std::string host{"localhost"};
+    app.add_option("-p,--port", port, "server port")->envname("APP_PORT")->capture_default_str();
+    app.add_option("-H,--host", host, "server host")->envname("APP_HOST")->capture_default_str();
+
+    std::string help = app.help();
+
+    CHECK_THAT(help, Contains("[env: APP_PORT]"));
+    CHECK_THAT(help, Contains("[env: APP_HOST]"));
+    CHECK_THAT(help, Contains("[8080]"));
+    CHECK_THAT(help, Contains("[localhost]"));
 }
 
 TEST_CASE("THelp: Needs", "[help]") {
