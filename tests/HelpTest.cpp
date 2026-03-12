@@ -436,7 +436,32 @@ TEST_CASE("THelp: EnvName", "[help]") {
 
     std::string help = app.help();
 
-    CHECK_THAT(help, Contains("SOME_ENV"));
+    CHECK_THAT(help, Contains("[env: SOME_ENV]"));
+}
+
+TEST_CASE("THelp: EnvNameWithDefault", "[help]") {
+    CLI::App app{"My prog"};
+    int port{8080};
+    app.add_option("-p,--port", port, "Port number")
+        ->default_val(8080)
+        ->envname("APP_PORT");
+
+    std::string help = app.help();
+
+    CHECK_THAT(help, Contains("[env: APP_PORT]"));
+    CHECK_THAT(help, Contains("[8080]"));
+    CHECK_THAT(help, Contains("Port number"));
+}
+
+TEST_CASE("THelp: NoEnvName", "[help]") {
+    CLI::App app{"My prog"};
+    std::string input;
+    app.add_option("--something", input, "some desc");
+
+    std::string help = app.help();
+
+    CHECK_THAT(help, !Contains("[env:"));
+    CHECK_THAT(help, Contains("some desc"));
 }
 
 TEST_CASE("THelp: Needs", "[help]") {
